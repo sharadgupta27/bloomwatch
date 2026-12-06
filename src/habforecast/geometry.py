@@ -143,7 +143,7 @@ def _walk_geojson(node, rings: list[Ring]) -> None:
 def _coords(seq) -> Ring:
     out: Ring = []
     for pt in seq:
-        if isinstance(pt, (list, tuple)) and len(pt) >= 2:
+        if isinstance(pt, list | tuple) and len(pt) >= 2:
             out.append((float(pt[0]), float(pt[1])))
     return out
 

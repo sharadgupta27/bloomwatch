@@ -209,6 +209,7 @@ def fetch(granule: Granule) -> bytes:
     try:
         if tok:
             return _get(granule.url, timeout=300.0, token=tok)
+        assert login is not None  # the PermissionError above covers neither-credential
         req = urllib.request.Request(granule.url, headers={"User-Agent": USER_AGENT})
         with _netrc_opener(*login).open(req, timeout=300.0) as r:
             return r.read()

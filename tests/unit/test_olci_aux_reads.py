@@ -51,6 +51,7 @@ class CountingReader(OLCIReader):
             if asset in layer.sources:
                 dataset = layer.sources[asset]
                 break
+        assert dataset is not None, f"no AUX_LAYERS source reads {asset}"
         return band_file(dataset, self.values[asset])
 
 

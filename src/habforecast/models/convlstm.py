@@ -154,6 +154,7 @@ class ConvLSTMForecaster(nn.Module):
         # which only accepts and returns tensors.
         flat_state: list[torch.Tensor] = []
         for cell in self.cells:
+            assert isinstance(cell, ConvLSTMCell)
             h0, c0 = cell.init_state(b, size, device, dtype)
             flat_state += [h0, c0]
 

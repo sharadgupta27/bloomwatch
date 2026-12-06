@@ -114,7 +114,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def cover_pages(rows: list[dict], anchor: date, model: str, per_page: int = 24):
     rows = sorted(rows, key=lambda r: (LEVEL_RANK.get(r["level"], 9), -r["peak20"], r["name"]))
-    counts = {}
+    counts: dict[str, int] = {}
     for r in rows:
         counts[r["level"]] = counts.get(r["level"], 0) + 1
     figs = []

@@ -32,9 +32,15 @@ if str(REPO_ROOT) not in sys.path:
 # torch first, explicitly: the predictor module stopped importing it (the ONNX serving
 # path has none), so importing the predictor no longer brings it in, and torch loaded
 # after pyproj/pandas crashed the suite the same way.
-import torch  # noqa: E402, F401
+# Guarded because CI's "Data & config contracts" job deliberately installs only pyproj,
+# numpy and hydra to check the AOI registry: no torch, no xarray. Without the stack the
+# API tests cannot run at all, so there is nothing for the preload to protect.
+try:
+    import torch  # noqa: F401
 
-import habforecast.inference.predictor  # noqa: E402, F401
+    import habforecast.inference.predictor  # noqa: F401
+except ImportError:
+    pass
 
 
 @pytest.fixture(autouse=True)
@@ -42,6 +48,7 @@ def _no_eumetsat_credentials(monkeypatch, tmp_path_factory):
     """Hide any real ~/.eumdac credentials: with them, `data.olci.default_reader` would
     send a test's live path to the EUMETSAT Data Store over the network."""
     monkeypatch.setenv("EUMDAC_CONFIG_DIR", str(tmp_path_factory.mktemp("no_eumdac")))
+    monkeypatch.setenv("EUMDAC_HOME", str(tmp_path_factory.mktemp("no_eumdac_v4")))
     # Keep per-lake water masks a test computes out of the real data/cache, and keep the
     # API from warming the model and outlook in a background thread during a test.
     monkeypatch.setenv("HAB_STATIC_CACHE", str(tmp_path_factory.mktemp("statics")))

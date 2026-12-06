@@ -33,6 +33,7 @@ import warnings
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -134,7 +135,7 @@ def recent_imagery(
         ((d, f) for d, f in zip(days, frames, strict=True) if start <= d <= anchor),
         key=lambda df: df[0],
     )
-    out = {
+    out: dict[str, Any] = {
         "latest": None,
         "latest_date": None,
         "latest_cover": 0.0,

@@ -59,9 +59,12 @@ def persistence(x, mask):
 
 
 class TestFoldedLeadHeads:
-    def test_all_leads_at_once_equals_one_lead_at_a_time(self, model, sample):
+    @pytest.mark.parametrize("bias", [True, False])
+    def test_all_leads_at_once_equals_one_lead_at_a_time(self, model, sample, bias):
         """The folded head is the per-lead FiLM + 1x1 conv, not an approximation of it."""
         torch.manual_seed(1)
+        if not bias:
+            model.head_coarse.bias = None
         with torch.no_grad():
             for module in (model.film_coarse, model.head_coarse):
                 for p in module.parameters():

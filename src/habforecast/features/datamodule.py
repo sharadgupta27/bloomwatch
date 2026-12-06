@@ -61,7 +61,9 @@ def _init_worker(worker_id: int) -> None:
     The workers also split the climatology cache budget: each holds its own cache.
     """
     info = get_worker_info()
-    info.dataset.rng = np.random.default_rng(torch.initial_seed() % 2**32)
+    assert info is not None, "_init_worker runs only inside a DataLoader worker"
+    dataset: Any = info.dataset  # HABDataset; torch types it as the bare Dataset
+    dataset.rng = np.random.default_rng(torch.initial_seed() % 2**32)
     dataset_mod.set_clim_cache_budget(dataset_mod.CLIM_CACHE_MAX_BYTES // info.num_workers)
 
 
