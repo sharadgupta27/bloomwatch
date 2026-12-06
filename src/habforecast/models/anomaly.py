@@ -213,8 +213,10 @@ class MetEncoder(nn.Module):
         )
         # Start at exactly zero: the forcing begins as no contribution at all, so an
         # untrained model is the one it extends and the channels have to earn their effect.
-        nn.init.zeros_(self.mlp[-1].weight)
-        nn.init.zeros_(self.mlp[-1].bias)
+        last_layer = self.mlp[-1]
+        assert isinstance(last_layer, nn.Linear) and last_layer.bias is not None
+        nn.init.zeros_(last_layer.weight)
+        nn.init.zeros_(last_layer.bias)
 
     def summarise(self, met: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
         """(B, V, T) -> (B, V*4): window mean, recent mean, trend, coverage."""
@@ -280,6 +282,8 @@ class ExceedanceHead(nn.Module):
     the line depends on that pixel's last observation and its age, which is pixel-scale
     information the smooth delta deliberately cannot represent.
     """
+
+    thr: torch.Tensor
 
     def __init__(
         self,
@@ -369,7 +373,9 @@ class FiLM(nn.Module):
         gamma, beta = self.embed.weight.chunk(2, dim=1)  # (L, C) each
         w = head.weight.reshape(1, -1)  # (1, C)
         weight = (w * (1.0 + gamma)).unsqueeze(-1).unsqueeze(-1)  # (L, C, 1, 1)
-        bias = (beta * w).sum(dim=1) + head.bias  # (L,)
+        bias = (beta * w).sum(dim=1)
+        if head.bias is not None:
+            bias = bias + head.bias  # (L,)
         return F.conv2d(feat, weight.to(feat.dtype), bias.to(feat.dtype))
 
 
@@ -398,6 +404,7 @@ class GroupFiLM(nn.Module):
         self.n_factors = len(vocab_sizes)
         self.embeds = nn.ModuleList(nn.Embedding(n, dim, padding_idx=0) for n in vocab_sizes)
         for emb in self.embeds:
+            assert isinstance(emb, nn.Embedding)
             nn.init.normal_(emb.weight, std=0.1)
             with torch.no_grad():
                 emb.weight[0].zero_()
@@ -405,6 +412,7 @@ class GroupFiLM(nn.Module):
         # factor is unknown, and "unknown" would stop being the population model.
         self.proj = nn.ModuleList(nn.Linear(dim, 2 * c, bias=False) for c in channels)
         for lin in self.proj:
+            assert isinstance(lin, nn.Linear)
             nn.init.zeros_(lin.weight)
 
     def embedding(self, groups: torch.Tensor) -> torch.Tensor:
@@ -691,6 +699,7 @@ class AnomalyForecaster(nn.Module):
         last_x, _, has_last = last_observed_with_age(x, x_mask)
         anchor = (has_last * last_x + (1.0 - has_last) * mu.squeeze(1)).unsqueeze(1)
         if self.use_clim:
+            assert clim is not None and clim_mask is not None
             # Blend toward the seasonal mean by a learned, smooth, per-lead weight. Where
             # the climatology mask is zero the weight is zero and the anchor is exactly
             # the persistence anchor above.

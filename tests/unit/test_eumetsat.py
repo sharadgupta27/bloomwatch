@@ -117,6 +117,16 @@ def test_range_file_serves_hdf5_to_h5py():
     assert session.calls > 1  # ranged, not one whole-file GET
 
 
+def test_credentials_path_uses_installed_eumdac_config(monkeypatch, tmp_path):
+    pytest.importorskip("eumdac.config")
+    monkeypatch.setenv("EUMDAC_CONFIG_DIR", str(tmp_path))
+    monkeypatch.setenv("EUMDAC_HOME", str(tmp_path))
+    assert eumetsat.credentials_path() == tmp_path / "credentials"
+    assert not eumetsat.available()
+    (tmp_path / "credentials").touch()
+    assert eumetsat.available()
+
+
 def test_credentials_lookup_is_safe_off_the_main_thread():
     """`eumdac.cli` installs a SIGPIPE handler at import on Linux, which raises in a worker
     thread -- and a forecast request runs in one. The lookup must not import it. A fresh

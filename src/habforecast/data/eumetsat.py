@@ -83,9 +83,11 @@ def credentials_path() -> Path:
     # `signal.signal(SIGPIPE, ...)` at import time on Linux, and the first import here
     # happens inside the forecast worker thread, where that raises "signal only works in
     # main thread of the main interpreter" -- the whole request failed with that message.
-    from eumdac.config import get_credentials_path
+    from eumdac import config
 
-    return Path(get_credentials_path())
+    if hasattr(config, "get_credentials_path"):
+        return Path(config.get_credentials_path())
+    return Path(config.config.eumdac_home) / "credentials"
 
 
 def available() -> bool:

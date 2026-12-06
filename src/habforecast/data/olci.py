@@ -167,10 +167,10 @@ def _locate_window(
     row_scale = n_rows_full / tie_lat.shape[0]
     col_scale = n_cols_full / tie_lat.shape[1]
 
-    r0 = max(0, int(np.floor(rows.min() * row_scale)) - pad)
-    r1 = min(n_rows_full, int(np.ceil((rows.max() + 1) * row_scale)) + pad)
-    c0 = max(0, int(np.floor(cols.min() * col_scale)) - pad)
-    c1 = min(n_cols_full, int(np.ceil((cols.max() + 1) * col_scale)) + pad)
+    r0 = max(0, int(np.floor(np.min(rows) * row_scale)) - pad)
+    r1 = min(n_rows_full, int(np.ceil((np.max(rows) + 1) * row_scale)) + pad)
+    c0 = max(0, int(np.floor(np.min(cols) * col_scale)) - pad)
+    c1 = min(n_cols_full, int(np.ceil((np.max(cols) + 1) * col_scale)) + pad)
 
     if r1 <= r0 or c1 <= c0:
         return None

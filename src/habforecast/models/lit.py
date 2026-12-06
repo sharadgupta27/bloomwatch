@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import logging
 import math
-from typing import cast
+from typing import Any, cast
 
 import lightning as L
 import torch
@@ -113,6 +113,8 @@ from habforecast.models.forward import (  # noqa: E402,F401
 class HABForecastModule(L.LightningModule):
     """Trains a forecaster and reports skill against persistence at every lead time."""
 
+    lead_weights: torch.Tensor
+
     def __init__(
         self,
         model: nn.Module,
@@ -177,7 +179,7 @@ class HABForecastModule(L.LightningModule):
             pred, y, y_mask, delta=self.hparams.huber_delta, lead_weights=self.lead_weights
         )
         if logits is not None:
-            thr = self.model.exceed_head.thr.view(1, 1, -1, 1, 1)
+            thr = cast(Any, self.model).exceed_head.thr.view(1, 1, -1, 1, 1)
             target = (y.unsqueeze(2) >= thr).to(logits.dtype)
             mask = y_mask.unsqueeze(2).expand_as(target)
             exceed = masked_focal(
@@ -257,7 +259,7 @@ class HABForecastModule(L.LightningModule):
         m = mask.float()
         se = ((prob - target.float()) ** 2 * m).sum(dim=(0, 1, 3, 4))
         n = m.sum(dim=(0, 1, 3, 4)).clamp_min(1.0)
-        for k, thr in enumerate(self.model.exceed_thresholds):
+        for k, thr in enumerate(cast(Any, self.model).exceed_thresholds):
             self.log(f"{stage}/brier_thr{thr:g}", se[k] / n[k], batch_size=bs, sync_dist=True)
 
     def training_step(self, batch, batch_idx):
