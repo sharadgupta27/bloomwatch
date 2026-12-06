@@ -19,7 +19,9 @@ jobs:
         with: { python-version: "3.12", cache: pip, cache-dependency-path: pyproject.toml }
       - run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -e ".[dev]"
+          # Same extras as PR CI: `-m network` filters only AFTER collection, so every
+          # test module is still imported, and the API/advisory tests import fastapi.
+          pip install -e ".[dev,serve,monitor]"
       - name: Network integration tests
         run: pytest -m network -q --timeout=900 --no-cov
       - name: Report failure
