@@ -52,7 +52,13 @@ def test_unknown_or_misspelt_levels_map_to_zero_never_a_guess():
 
 @pytest.mark.parametrize(
     ("t", "expected"),
-    [(None, "unknown"), (float("nan"), "unknown"), (4.0, "cold"), (15.0, "temperate"), (25.0, "warm")],
+    [
+        (None, "unknown"),
+        (float("nan"), "unknown"),
+        (4.0, "cold"),
+        (15.0, "temperate"),
+        (25.0, "warm"),
+    ],
 )
 def test_thermal_class_edges(t, expected):
     assert thermal_class(t) == expected

@@ -725,14 +725,14 @@ def outlook_payload(force: bool = False) -> dict:
     predictor = get_predictor()
     sigs = _cube_signatures(predictor)
     with _outlook_lock:
-        fresh = (
-            _outlook is not None
+        cached = _outlook
+        if (
+            cached is not None
             and not force
-            and time.time() - _outlook[0] < OUTLOOK_TTL_S
-            and _outlook[1] == sigs
-        )
-        if fresh:
-            return _outlook[2]
+            and time.time() - cached[0] < OUTLOOK_TTL_S
+            and cached[1] == sigs
+        ):
+            return cached[2]
         key = _outlook_key(sigs)
         payload = None if force else _outlook_from_disk(key)
         if payload is None:

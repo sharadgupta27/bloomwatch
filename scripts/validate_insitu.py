@@ -33,6 +33,7 @@ import time
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
@@ -412,7 +413,7 @@ def loo_correction(df: pd.DataFrame) -> dict:
             other = g[g.lake_id != lake]
             shift[g.lake_id == lake] = float(np.median(other.obs_log - other.model_log10))
         corrected = g.model_log10 + shift
-        block = {"median_factor": float(10 ** shift.median())}
+        block: dict[str, Any] = {"median_factor": float(10 ** shift.median())}
         for label, col in (("raw", g.model_log10), ("corrected", corrected)):
             c = continuous(col, g.obs_log)
             row = {"within_2x": c.get("within_2x"), "bias_factor": c.get("bias_factor")}

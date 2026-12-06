@@ -24,6 +24,7 @@ import json
 import logging
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import xarray as xr
@@ -39,7 +40,9 @@ logger = logging.getLogger(__name__)
 
 def merge_lake(lake_id: str, parts: list[Path], out: Path, registry: AOIRegistry) -> dict:
     grid = registry[lake_id].grid()
-    pieces, flags, used = [], {}, []
+    pieces: list = []
+    flags: dict[Any, Any] = {}
+    used: list = []
     for root in parts:
         path = root / f"{lake_id}.zarr"
         cube = LakeCube(path, grid)

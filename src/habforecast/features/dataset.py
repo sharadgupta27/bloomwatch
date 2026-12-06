@@ -418,7 +418,7 @@ def _to_mmap(
     path = root / f"{stem}.{digest}.npy"
     if not path.exists():
         tmp = path.with_name(path.name + ".part")
-        with open(tmp, "wb") as fh:
+        with tmp.open("wb") as fh:
             np.save(fh, arr)
         tmp.replace(path)
     return np.load(path, mmap_mode="r")

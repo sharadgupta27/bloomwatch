@@ -39,9 +39,9 @@ class TestRegistry:
         seen: dict[str, str] = {}
         for split in ("train", "val", "test"):
             for aoi in registry.split(split):
-                assert aoi.lake_id not in seen, (
-                    f"{aoi.lake_id} appears in both '{seen.get(aoi.lake_id)}' and '{split}'"
-                )
+                assert (
+                    aoi.lake_id not in seen
+                ), f"{aoi.lake_id} appears in both '{seen.get(aoi.lake_id)}' and '{split}'"
                 seen[aoi.lake_id] = split
         assert len(seen) == len(registry)
 

@@ -444,6 +444,13 @@ def test_oversized_area_inside_a_stored_lake_is_accepted(monkeypatch):
         "inside",
     )
     monkeypatch.setattr(api, "_stored_match", lambda bbox, anchor: m)
+    # This pins the size check, not a forecast: CI has no checkpoint installed, so the
+    # router's model would 503 at load time, and the queued job would try to run one.
+    monkeypatch.setattr(api, "predictor_for", lambda route: object())
+    real_submit = api._jobs.submit
+    monkeypatch.setattr(
+        api._jobs, "submit", lambda kind, params, fn: real_submit(kind, params, lambda job: {})
+    )
     r = TestClient(api.app).post(
         "/api/forecast/jobs",
         json={"lat": 41.6, "lon": -83.0, "bbox": [-84.0, 41.0, -82.0, 42.0], "name": "big"},

@@ -120,7 +120,9 @@ def main(argv: list[str] | None = None) -> int:
             from habforecast.data.store import LakeCube
 
             skip = LakeCube(args.skip_existing_in / f"{lake_id}.zarr", aoi.grid()).existing_days()
-            logging.info("%s: skipping %d days held in %s", lake_id, len(skip), args.skip_existing_in)
+            logging.info(
+                "%s: skipping %d days held in %s", lake_id, len(skip), args.skip_existing_in
+            )
         rep = ingest_lake(
             aoi,
             args.start,

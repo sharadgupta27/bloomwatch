@@ -671,7 +671,7 @@ class AnomalyForecaster(nn.Module):
         # every branch here takes the pooling path, so nothing changes for the grids the
         # model was trained on.
         f3 = self.drop(self.down3(_pool_if_possible(f2)))  # 1/8, or 1/4 when tiny
-        if g_emb is not None:
+        if g_emb is not None and self.group_film is not None:
             f3 = self.group_film.modulate(f3, g_emb, 1)
 
         # --- 3. bounded, smooth delta per lead --------------------------------------

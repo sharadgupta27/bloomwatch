@@ -93,9 +93,11 @@ class TestNetrcCredential:
         assert pace.netrc_login() is None
 
     def test_an_earthdata_entry_is_found(self, monkeypatch, tmp_path):
-        (tmp_path / ".netrc").write_text(
-            f"machine {pace.URS_HOST} login someone password secret\n", encoding="utf-8"
-        )
+        rc = tmp_path / ".netrc"
+        rc.write_text(f"machine {pace.URS_HOST} login someone password secret\n", encoding="utf-8")
+        # On POSIX the stdlib refuses a password-bearing ~/.netrc that group/others can
+        # read ("access too permissive"), so a 0644 test file reads as no credential.
+        rc.chmod(0o600)
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.setenv("USERPROFILE", str(tmp_path))
         assert pace.netrc_login() == ("someone", "secret")

@@ -26,6 +26,7 @@ import os
 import threading
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -112,8 +113,8 @@ def save(k: str, obs, min_valid_fraction: float) -> None:
     try:
         root.mkdir(parents=True, exist_ok=True)
         if obs is None:
-            meta = {"rejected_below": float(min_valid_fraction)}
-            arrays: dict[str, np.ndarray] = {}
+            meta: dict[str, Any] = {"rejected_below": float(min_valid_fraction)}
+            arrays: dict[str, Any] = {}
         else:
             meta = {
                 "lake_id": obs.lake_id,

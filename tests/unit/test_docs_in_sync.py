@@ -59,9 +59,9 @@ def test_every_setting_the_code_reads_is_documented():
             used |= set(re.findall(r"\bHAB_[A-Z_]+\b", f.read_text(encoding="utf-8")))
     documented = set(re.findall(r"`(HAB_[A-Z_]+)`", _readme_section("Configuration")))
     missing = sorted(used - documented)
-    assert not missing, (
-        f"settings read by the code but not in the README's Configuration tables: {missing}"
-    )
+    assert (
+        not missing
+    ), f"settings read by the code but not in the README's Configuration tables: {missing}"
     stale = sorted(documented - used)
     assert not stale, f"README documents settings the code no longer reads: {stale}"
 
@@ -116,6 +116,6 @@ def test_model_card_route_serves_the_card():
     assert "Model card" in r.text
     assert "Dockerfile" not in r.text  # sanity: it is the card, not some other file
     dockerfile = (REPO / "docker" / "Dockerfile").read_text(encoding="utf-8")
-    assert dockerfile.count("COPY docs/MODEL_CARD.md") == 2, (
-        "both serving images must ship the model card, or /model-card 404s in Docker"
-    )
+    assert (
+        dockerfile.count("COPY docs/MODEL_CARD.md") == 2
+    ), "both serving images must ship the model card, or /model-card 404s in Docker"
